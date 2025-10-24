@@ -1,0 +1,57 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "SID101_CRITICAL_WILDCARDS_AND_MFA_MISSING",
+            "Effect": "Allow",
+            "Action": [
+                "s3:*",
+                "s3:PutObject"
+            ],
+            "Resource": "*",
+            "Principal": "*"
+        },
+        {
+            "Sid": "SID102_DANGEROUS_ACTION_NO_MFA",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateAccessKey",
+                "s3:DeleteObject",
+                "ec2:StopInstances"
+            ],
+            "Resource": "arn:aws:iam::123456789012:user/developer-user"
+        },
+        {
+            "Sid": "SID103_SAFE_STATEMENT_WITH_MFA",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::safe-bucket/*",
+            "Condition": {
+                "Bool": {
+                    "aws:MultiFactorAuthPresent": "true"
+                }
+            }
+        },
+        {
+            "Sid": "SID104_NOTACTION_MISUSE",
+            "Effect": "Allow",
+            "NotAction": "s3:DeleteObject",
+            "Resource": "arn:aws:s3:::test-bucket/*"
+        },
+        {
+            "Sid": "SID105_SAFE_DENY",
+            "Effect": "Deny",
+            "Action": "*",
+            "Resource": "*"
+        },
+        {
+            "Sid": "SID106_PRIVILEGE_ESCALATION",
+            "Effect": "Allow",
+            "Action": [
+                "iam:PassRole",
+                "s3:PutBucketPolicy"
+            ],
+            "Resource": "arn:aws:iam::123456789012:role/service-role"
+        }
+    ]
+}
